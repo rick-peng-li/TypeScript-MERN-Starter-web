@@ -1,7 +1,3 @@
-// This module is modified from
-// The Spec of OAuth2 defined 4 roles, which are user, resource server, client and authorization server.
-// This file is part of **authorization server**
-
 import oauth2orize, {
     OAuth2Server,
     SerializeClientDoneFunction,
@@ -19,11 +15,9 @@ import UserDocument from "../models/User/UserDocument";
 import * as random from "../util/random";
 import UserCollection from "../models/User/UserCollection";
 
-// Create OAuth 2.0 server
 const server: OAuth2Server = oauth2orize.createServer();
 
-// Function to issue and save a new access token
-const issueToken = (clientId: string, userId: string, done: (err: Error | null, token?: string) => void): void => {
+const issueToken = async (clientId: string, userId: string): Promise<string> => {
     console.log("[issue token]");
     const token = random.getUid(256);
     const accessToken: AccessToken = new AccessTokenCollection({
@@ -31,135 +25,84 @@ const issueToken = (clientId: string, userId: string, done: (err: Error | null, 
         clientId: clientId,
         userId: userId
     });
-    accessToken.save((error: Error, accessToken: AccessToken): void => {
-        if (error) {
-            return done(error, undefined);
-        }
-        // tslint:disable-next-line:no-null-keyword
-        return done(null, accessToken.token);
-    });
+    const savedToken = await accessToken.save();
+    return savedToken.token;
 };
 
-// Register serialization and deserialization functions.
-//
-// When a client redirects a user to user authorization endpoint, an
-// authorization transaction is initiated. To complete the transaction, the
-// user must authenticate and approve the authorization request. Because this
-// may involve multiple HTTP request/response exchanges, the transaction is
-// stored in the session.
-//
-// An application must supply serialization functions, which determine how the
-// client object is serialized into the session. Typically this will be a
-// simple matter of serializing the client's ID, and deserializing by finding
-// the client by ID from the database.
-
 server.serializeClient(
-    // tslint:disable-next-line:no-null-keyword
     (client: Client, done: SerializeClientDoneFunction) => done(null, client.id)
 );
 
 server.deserializeClient((id: string, done: DeserializeClientDoneFunction) => {
-    // tslint:disable-next-line:no-null-keyword
     done(null, ClientCollection.find((client: Client) => client.id === id));
 });
 
-// Register supported grant types.
-//
-// OAuth 2.0 specifies a framework that allows users to grant client
-// applications limited access to their protected resources. It does this
-// through a process of the user granting access, and the client exchanging
-// the grant for an access token.
-
-// Grant authorization codes. The callback takes the `client` requesting
-// authorization, the `redirectUri` (which is used as a verifier in the
-// subsequent exchange), the authenticated `user` granting access, and
-// their response, which contains approved scope, duration, etc. as parsed by
-// the application. The application issues a code, which is bound to these
-// values, and will be exchanged for an access token.
-
 server.grant(oauth2orize.grant.code(
-    (client: Client, redirectUri: string, user: UserDocument, res: any, issued: (err: Error | null, code?: string) => void) => {
+    async (client: Client, redirectUri: string, user: UserDocument, res: any, issued: (err: Error | null, code?: string) => void) => {
         console.log("[oauth2orize.grant.code]");
-        const code = random.getUid(16);
-        const authCode: AuthCode = new AuthCodeCollection({
-            code: code,
-            clientId: client.id,
-            userId: user.id,
-            userName: user.name,
-            redirectUri: redirectUri
-        });
-        authCode.save((error: Error, authCode: AuthCode): void => {
-            if (error) {
-                return issued(error, undefined);
-            }
-            // tslint:disable-next-line:no-null-keyword
-            return issued(null, authCode.code);
-        });
+        try {
+            const code = random.getUid(16);
+            const authCode: AuthCode = new AuthCodeCollection({
+                code: code,
+                clientId: client.id,
+                userId: user.id,
+                userName: user.name,
+                redirectUri: redirectUri
+            });
+            const savedAuthCode = await authCode.save();
+            return issued(null, savedAuthCode.code);
+        } catch (error) {
+            return issued(error as Error, undefined);
+        }
     })
 );
-
-// Grant implicit authorization. The callback takes the `client` requesting
-// authorization, the authenticated `user` granting access, and
-// their response, which contains approved scope, duration, etc. as parsed by
-// the application. The application issues a token, which is bound to these
-// values.
 
 server.grant(oauth2orize.grant.token(
-    (client: Client, user: UserDocument, res: any, done: (err: Error | null, token?: string, params?: any) => void) => {
+    async (client: Client, user: UserDocument, res: any, done: (err: Error | null, token?: string, params?: any) => void) => {
         console.log("[oauth2orize.grant.token]");
-        issueToken(client.id, user.id, done);
+        try {
+            const token = await issueToken(client.id, user.id);
+            return done(null, token);
+        } catch (error) {
+            return done(error as Error);
+        }
     })
 );
 
-// Exchange authorization codes for access tokens. The callback accepts the
-// `client`, which is exchanging `code` and any `redirectUri` from the
-// authorization request for verification. If these values are validated, the
-// application issues an access token on behalf of the user who authorized the
-// code. The issued access token response can include a refresh token and
-// custom parameters by adding these to the `done()` call
-
 server.exchange(oauth2orize.exchange.code(
-    (client: Client, code: string, redirectUri: string, done: ExchangeDoneFunction) => {
+    async (client: Client, code: string, redirectUri: string, done: ExchangeDoneFunction) => {
         console.log("[oauth2orize.exchange.code]");
-        AuthCodeCollection.findOne({ code: code }, (error: Error, authCode: AuthCode) => {
-            if (error) {
-                return done(error);
+        try {
+            const authCode = await AuthCodeCollection.findOne({ code: code });
+            if (!authCode) {
+                return done(null, false);
             }
             if (client.id !== authCode.clientId) {
-                // tslint:disable-next-line:no-null-keyword
                 return done(null, false);
             }
             if (redirectUri !== authCode.redirectUri) {
-                // tslint:disable-next-line:no-null-keyword
                 return done(null, false);
             }
-            // Everything validated, return the token
-            issueToken(client.id, authCode.userId, done);
-        });
+            const token = await issueToken(client.id, authCode.userId);
+            return done(null, token);
+        } catch (error) {
+            return done(error as Error);
+        }
     })
 );
 
-// Exchange user id and password for access tokens. The callback accepts the
-// `client`, which is exchanging the user's name and password from the
-// authorization request for verification. If these values are validated, the
-// application issues an access token on behalf of the user who authorized the code.
-
 server.exchange(oauth2orize.exchange.password(
-    (client: Client, email: string, password: string, scope: string[], done: ExchangeDoneFunction) => {
+    async (client: Client, email: string, password: string, scope: string[], done: ExchangeDoneFunction) => {
         console.log("[oauth2orize.exchange.password]");
-        // Validate the client
         const foundClient: Client | undefined = ClientCollection.find(
             (value: Client) => client.id === value.id
         );
         if (!foundClient || foundClient.secret !== client.secret) {
-            // tslint:disable-next-line:no-null-keyword
             return done(null, false);
         }
-        // Validate the user
-        UserCollection.findOne({ email: email.toLowerCase() }, (err: Error, user: UserDocument): void => {
-            if (err) { return done(err); }
+        try {
+            const user = await UserCollection.findOne({ email: email.toLowerCase() });
             if (!user) {
-                // tslint:disable-next-line:no-null-keyword
                 return done(null, false);
             }
             user.comparePassword(password, (err: Error, isMatch: boolean) => {
@@ -167,35 +110,33 @@ server.exchange(oauth2orize.exchange.password(
                     return done(err);
                 }
                 if (!isMatch) {
-                    // tslint:disable-next-line:no-null-keyword
                     return done(null, false);
                 }
-                // Everything validated, return the token
-                issueToken(client.id, user.id, done);
+                issueToken(client.id, user.id)
+                    .then(token => done(null, token))
+                    .catch(err => done(err));
             });
-          });
+        } catch (error) {
+            return done(error as Error);
         }
-    )
-);
-
-// Exchange the client id and password/secret for an access token. The callback accepts the
-// `client`, which is exchanging the client's id and password/secret from the
-// authorization request for verification. If these values are validated, the
-// application issues an access token on behalf of the client who authorized the code.
+    }
+));
 
 server.exchange(oauth2orize.exchange.clientCredentials(
-    (client: Client, scope: string[], done: ExchangeDoneFunction) => {
+    async (client: Client, scope: string[], done: ExchangeDoneFunction) => {
         console.log("[oauth2orize.exchange.clientCredentials]");
-        // Validate the client
         const foundClient: Client | undefined = ClientCollection.find(
             (value: Client) => client.id === value.id
         );
         if (!foundClient || foundClient.secret !== client.secret) {
-            // tslint:disable-next-line:no-null-keyword
             return done(null, false);
         }
-        // Everything validated, return the token
-        issueToken(client.id, "", done);
+        try {
+            const token = await issueToken(client.id, "");
+            return done(null, token);
+        } catch (error) {
+            return done(error as Error);
+        }
     })
 );
 

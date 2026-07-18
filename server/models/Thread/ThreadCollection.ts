@@ -1,15 +1,16 @@
-import mongoose, { Model, Schema } from "mongoose";
+import mongoose, { Schema } from "mongoose";
 import ThreadDocument from "./ThreadDocument";
-export const articleSchema: Schema = new mongoose.Schema({
-    author: String, // User._id
+
+export const threadSchema: Schema<ThreadDocument> = new mongoose.Schema({
+    author: String,
     title: String,
     content: String,
-    likes: [String], // array of User._id
+    likes: [String],
     commentsCount: Number,
     lastCommentedAt: String,
     lastCommentedBy: String,
     removedEternally: Boolean,
 }, { timestamps: true });
 
-const ThreadCollection: Model<ThreadDocument> = mongoose.model("Thread", articleSchema);
+const ThreadCollection = mongoose.model<ThreadDocument>("Thread", threadSchema);
 export default ThreadCollection;

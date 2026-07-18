@@ -1,16 +1,17 @@
-import mongoose, { Model, Schema } from "mongoose";
+import mongoose, { Schema } from "mongoose";
 import CommentDocument from "./CommentDocument";
-export const commentSchema: Schema = new mongoose.Schema({
-    author: String, // User._id
+
+export const commentSchema: Schema<CommentDocument> = new mongoose.Schema({
+    author: String,
     targetType: String,
-    targetId: String, // Article._id
-    parent: String, // Article._id or Comment._id
+    targetId: String,
+    parent: String,
     content: String,
-    likes: [String], // array of User._id
+    likes: [String],
     commentsCount: Number,
     lastCommentedAt: String,
     lastCommentedBy: String,
 }, { timestamps: true });
 
-const CommentCollection: Model<CommentDocument> = mongoose.model("Comment", commentSchema);
+const CommentCollection = mongoose.model<CommentDocument>("Comment", commentSchema);
 export default CommentCollection;

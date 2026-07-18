@@ -12,6 +12,9 @@ import NotificationCollection from "../models/Notification/NotificationCollectio
 import InteractionType from "../../client/core/src/models/InteractionType";
 import { getCollectionByPostType } from "../models";
 import Post from "../../client/core/src/models/Post";
+const getPostModel = (type: PostType): any => {
+    return getCollectionByPostType(type);
+};
 
 export const read: RequestHandler = (req: Request, res: Response, next: NextFunction) => {
     const invalid: Response | false = validationErrorResponse(res, validationResult(req));
@@ -19,7 +22,7 @@ export const read: RequestHandler = (req: Request, res: Response, next: NextFunc
         return invalid;
     }
     if (req.query.targetType !== PostType.COMMENT) {
-        getCollectionByPostType(req.query.targetType as PostType)
+        getPostModel(req.query.targetType as PostType)
         .findById(req.query.targetId)
         .exec()
         .then((post: any) => {
@@ -43,6 +46,7 @@ export const read: RequestHandler = (req: Request, res: Response, next: NextFunc
         return res.status(400).end();
     }
 };
+
 export const add: RequestHandler = async (req: Request, res: Response, next: NextFunction) => {
     const invalid: Response | false = validationErrorResponse(res, validationResult(req));
     if (invalid) {
@@ -67,7 +71,7 @@ export const add: RequestHandler = async (req: Request, res: Response, next: Nex
     }
     res.json(saved);
     const notificationLink: string = `/${req.query.targetType}/${req.query.targetId}#${saved._id}`;
-    if (req.query.parent) { // This is a comment of Comment
+    if (req.query.parent) {
         CommentCollection
         .findByIdAndUpdate(req.query.parent, {
             $inc: { commentsCount: 1 },
@@ -91,12 +95,11 @@ export const add: RequestHandler = async (req: Request, res: Response, next: Nex
             }
         })
         .catch((error: Error) => {
-                // Unknown parent id.
                 return next(error);
             }
         );
-    } else { // This is a comment of other Post
-        getCollectionByPostType(req.query.targetType as PostType)
+    } else {
+        getPostModel(req.query.targetType as PostType)
         .findByIdAndUpdate(req.query.targetId, {
             $inc: { commentsCount: 1 },
             lastCommentedAt: nowDateString,
@@ -141,6 +144,7 @@ export const add: RequestHandler = async (req: Request, res: Response, next: Nex
         });
     }
 };
+
 export const remove: RequestHandler = (req: Request, res: Response, next: NextFunction) => {
     const invalid: Response | false = validationErrorResponse(res, validationResult(req));
     if (invalid) {
@@ -170,14 +174,14 @@ export const remove: RequestHandler = (req: Request, res: Response, next: NextFu
         if (!deleted) {
             return Promise.reject(res.status(404).json({message: "toast.comment.not_found"}));
         }
-        if (deleted.parent) { // indirect comment
+        if (deleted.parent) {
             return CommentCollection
                 .findByIdAndUpdate(deleted.parent, {
                     $inc: { commentsCount: -1 }
                 })
                 .exec();
-        } else { // direct comment
-            return getCollectionByPostType(deleted.targetType)
+        } else {
+            return getPostModel(deleted.targetType as PostType)
                 .findByIdAndUpdate(deleted.targetId, {
                     $inc: { commentsCount: -1 }
                 })

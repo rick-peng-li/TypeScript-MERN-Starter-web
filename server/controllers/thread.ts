@@ -146,7 +146,7 @@ export const read: RequestHandler = async (req: Request, res: Response, next: Ne
     if (pageIndex < 0 || pageSize <= 0 || pageSize > 100) {
         return res.status(400).end();
     }
-    const count: number = await ThreadCollection.find().count().exec();
+    const count: number = await ThreadCollection.countDocuments().exec();
     const threads: ThreadDocument[] = await ThreadCollection
         .find()
         .sort({ lastCommentedAt: "desc" })

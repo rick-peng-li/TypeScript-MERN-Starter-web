@@ -1,14 +1,15 @@
 import mongoose, { Model, Schema } from "mongoose";
 import ArticleDocument from "./ArticleDocument";
-export const articleSchema: Schema = new mongoose.Schema({
-    author: String, // User._id
+
+export const articleSchema: Schema<ArticleDocument> = new mongoose.Schema({
+    author: String,
     title: String,
     content: String,
-    likes: [String], // array of User._id
+    likes: [String],
     commentsCount: Number,
     lastCommentedAt: String,
     lastCommentedBy: String,
 }, { timestamps: true });
 
-const ArticleCollection: Model<ArticleDocument> = mongoose.model("Article", articleSchema);
+const ArticleCollection = mongoose.model<ArticleDocument>("Article", articleSchema);
 export default ArticleCollection;

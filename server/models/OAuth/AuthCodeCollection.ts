@@ -1,7 +1,7 @@
 import AuthCode from "./AuthCode";
-import mongoose, { Model, Schema } from "mongoose";
+import mongoose, { Schema } from "mongoose";
 
-export const authCodeSchema: Schema = new mongoose.Schema({
+export const authCodeSchema: Schema<AuthCode> = new mongoose.Schema({
     code: { type: String, unique: true},
     clientId: String,
     userId: String,
@@ -9,5 +9,5 @@ export const authCodeSchema: Schema = new mongoose.Schema({
     redirectUri: String,
 });
 
-const AuthCodeCollection: Model<AuthCode> = mongoose.model("AuthCode", authCodeSchema);
+const AuthCodeCollection = mongoose.model<AuthCode>("AuthCode", authCodeSchema);
 export default AuthCodeCollection;

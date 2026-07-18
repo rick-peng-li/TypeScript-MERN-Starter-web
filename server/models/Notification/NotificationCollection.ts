@@ -1,15 +1,16 @@
-import mongoose, { Model, Schema } from "mongoose";
+import mongoose, { Schema } from "mongoose";
 import NotificationDocument from "./NotificationDocument";
-export const notificationSchema: Schema = new mongoose.Schema({
-    owner: String, // User._id
+
+export const notificationSchema: Schema<NotificationDocument> = new mongoose.Schema({
+    owner: String,
     acknowledged: Boolean,
-    subject: String, // User._id
-    event: String, // Like, Mention and Comment
+    subject: String,
+    event: String,
     objectType: String,
-    object: String, // Article._id and Comment._id, etc
-    link: String, // For owner to click
+    object: String,
+    link: String,
     objectText: String
 }, { timestamps: true });
 
-const NotificationCollection: Model<NotificationDocument> = mongoose.model("Notification", notificationSchema);
+const NotificationCollection = mongoose.model<NotificationDocument>("Notification", notificationSchema);
 export default NotificationCollection;

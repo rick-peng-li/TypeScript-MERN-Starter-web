@@ -17,11 +17,9 @@ export const read: RequestHandler = (req: Request, res: Response, next: NextFunc
     });
 };
 
-export const acknowledge: RequestHandler = (req: Request, res: Response, next: NextFunction) => {
-    NotificationCollection.findById(req.params.id).exec((error: Error, notification: NotificationDocument) => {
-        if (error) {
-            return next(error);
-        }
+export const acknowledge: RequestHandler = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const notification = await NotificationCollection.findById(req.params.id).exec();
         if (!notification) {
             return res.status(404).json({ message: "toast.notification.not_found" });
         }
@@ -29,14 +27,9 @@ export const acknowledge: RequestHandler = (req: Request, res: Response, next: N
         if (notification.owner !== user._id.toString()) {
             return res.status(401).json({ message: "toast.user.attack_alert" });
         }
-        NotificationCollection
-        .findByIdAndUpdate(req.params.id, {acknowledged: true})
-        .exec()
-        .then(() => {
-            return res.status(200).end();
-        })
-        .catch((error: Error) => {
-            return next(error);
-        });
-    });
+        await NotificationCollection.findByIdAndUpdate(req.params.id, {acknowledged: true}).exec();
+        return res.status(200).end();
+    } catch (error) {
+        return next(error as Error);
+    }
 };

@@ -27,10 +27,10 @@ export const remove: RequestHandler = (req: Request, res: Response, next: NextFu
         if (article.author !== user._id.toString()) {
             return Promise.reject(res.status(401).json({ message: "toast.user.attack_alert" }));
         }
-        return ArticleCollection.findByIdAndRemove(req.params.id).exec();
+        return ArticleCollection.findByIdAndDelete(req.params.id).exec();
     })
     .then((removed: Article | null) => {
-        CommentCollection.remove({targetId: req.params.id}).exec();
+        CommentCollection.deleteMany({targetId: req.params.id}).exec();
         return res.status(200).end();
     })
     .catch((error: Response) => {

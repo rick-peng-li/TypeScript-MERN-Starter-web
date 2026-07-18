@@ -1,9 +1,10 @@
-import bcrypt from "bcrypt-nodejs";
-import mongoose, { Model, Schema } from "mongoose";
+import bcrypt from "bcryptjs";
+import mongoose, { Schema } from "mongoose";
 import UserDocument, { ComparePasswordFunction } from "./UserDocument";
 import storage, { CONTAINER_AVATAR } from "../../repository/storage";
 import { getBlobNameFromUrl } from "../../repository/utils";
-export const userSchema: Schema = new mongoose.Schema({
+
+export const userSchema: Schema<UserDocument> = new mongoose.Schema({
     email: { type: String, unique: true },
     password: String,
     name: { type: String, unique: true },
@@ -20,38 +21,27 @@ export const userSchema: Schema = new mongoose.Schema({
     invitationCode: String
 }, { timestamps: true });
 
-/**
- * Password hashing & Signing Url middleware.
- */
-userSchema.pre("save", function save(next: any) {
+userSchema.pre("save", async function save() {
     const user: any = this;
-    // email cannot have capital character
+    
     if (user && user.email) {
         user.email = user.email.toLowerCase();
     }
-    // Stripe signing params for Avatar Url
+    
     if (user && user.avatarUrl) {
         const sasAvatarUrl: string = user.avatarUrl;
         user.avatarUrl = sasAvatarUrl.substring(0, sasAvatarUrl.indexOf("?"));
     }
+    
     if (!user.isModified("password")) {
-        return next();
+        return;
     }
-    bcrypt.genSalt(10, (err: any, salt: any) => {
-        if (err) { return next(err); }
-            // tslint:disable-next-line:no-null-keyword
-            bcrypt.hash(user.password as string, salt, null, (err: mongoose.Error, hash: any) => {
-            if (err) {
-                return next(err);
-            }
-            user.password = hash;
-            next();
-        });
-    });
+    
+    const salt = await bcrypt.genSalt(10);
+    user.password = await bcrypt.hash(user.password as string, salt);
 });
 
 export const postFind = (user: UserDocument, next?: any) => {
-    // Add signing params for Avatar Url so that client can consume
     if (user && user.avatarUrl) {
         const avatarFilename: string = getBlobNameFromUrl(user.avatarUrl);
         user.avatarUrl = `${user.avatarUrl}?${storage.generateSigningUrlParams(CONTAINER_AVATAR, avatarFilename)}`;
@@ -63,13 +53,17 @@ export const postFind = (user: UserDocument, next?: any) => {
 
 userSchema.post("findOne", postFind);
 
-const comparePassword: ComparePasswordFunction = function (this: any, candidatePassword, cb) {
-    bcrypt.compare(candidatePassword, this.password, (err: mongoose.Error, isMatch: boolean) => {
-        cb(err, isMatch);
-    });
+const comparePassword = async function (this: UserDocument, candidatePassword: string, cb: (err: any, isMatch?: boolean) => void) {
+    try {
+        const isMatch = await bcrypt.compare(candidatePassword, this.password || "");
+        cb(null, isMatch);
+    } catch (err) {
+        cb(err);
+    }
 };
 
 userSchema.methods.comparePassword = comparePassword;
 
-const UserCollection: Model<UserDocument> = mongoose.model("User", userSchema);
+const UserCollection = mongoose.model<UserDocument>("User", userSchema);
+
 export default UserCollection;

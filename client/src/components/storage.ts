@@ -1,0 +1,8 @@
+const storageWrapper = {
+  getItem: (key: string): string | null => localStorage.getItem(key),
+  setItem: (key: string, value: string): void => localStorage.setItem(key, value),
+  removeItem: (key: string): void => localStorage.removeItem(key),
+  clear: (): void => localStorage.clear(),
+}
+
+export default storageWrapper

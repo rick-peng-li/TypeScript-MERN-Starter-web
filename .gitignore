@@ -7,6 +7,7 @@ client/node_modules/
 dist/
 client/core/build/
 client/core/public/build/
+client/build/
 
 # Environment variables
 .env

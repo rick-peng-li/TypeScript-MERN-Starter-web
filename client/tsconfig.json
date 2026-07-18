@@ -1,24 +1,25 @@
 {
-    "compilerOptions": {
-        "allowSyntheticDefaultImports": true,
-        "allowJs": true,
-        "jsx": "react-native",
-        "lib": ["dom", "esnext"],
-        "moduleResolution": "node",
-        "noEmit": true,
-        "skipLibCheck": true,
-        "resolveJsonModule": true,
-        "strict": true
-    },
-    "include": [
-        "App.tsx",
-        "src/**/*",
-        "core/src/actions/**/*",
-        "core/src/models/**/*",
-        "core/src/reducers/**/*",
-        "core/src/shared/**/*"
-    ],
-    "exclude": [
-        "core/src/**/__test__/**/*"
-    ]
+  "compilerOptions": {
+    "target": "ES2020",
+    "useDefineForClassFields": true,
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "moduleResolution": "node",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "baseUrl": ".",
+    "allowSyntheticDefaultImports": true,
+    "paths": {
+      "@/*": ["src/*"]
+    }
+  },
+  "include": ["src"],
+  "references": [{ "path": "./tsconfig.node.json" }]
 }

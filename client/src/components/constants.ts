@@ -1,0 +1,1 @@
+export const SHOW_UNDER_SCROLL_HEIGHT = 500

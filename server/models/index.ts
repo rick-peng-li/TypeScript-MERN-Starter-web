@@ -1,10 +1,18 @@
 import PostType from "../../client/core/src/models/PostType";
-import { Model, Document } from "mongoose";
+import { Model } from "mongoose";
 import ArticleCollection from "./Article/ArticleCollection";
 import CommentCollection from "./Comment/CommentCollection";
 import ThreadCollection from "./Thread/ThreadCollection";
+import ArticleDocument from "./Article/ArticleDocument";
+import CommentDocument from "./Comment/CommentDocument";
+import ThreadDocument from "./Thread/ThreadDocument";
 
-export const getCollectionByPostType = (type: PostType): Model<Document> => {
+type PostModel = 
+    | Model<ArticleDocument>
+    | Model<CommentDocument>
+    | Model<ThreadDocument>;
+
+export const getCollectionByPostType = (type: PostType): PostModel => {
     switch (type) {
         case PostType.ARTICLE:
             return ArticleCollection;
