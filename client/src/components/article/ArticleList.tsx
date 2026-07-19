@@ -10,6 +10,9 @@ interface ArticleListProps {
 }
 
 function ArticleList({ articles, authors }: ArticleListProps) {
+  if (!articles || articles.length === 0) {
+    return null
+  }
   return (
     <Card.Group>
       {articles.map((article) => {
@@ -31,9 +34,9 @@ function ArticleList({ articles, authors }: ArticleListProps) {
             </Card.Content>
             <Card.Content extra>
               <Icon name="thumbs up" />
-              <Label>{article.likes.length}</Label>
+              <Label>{article.likes?.length || 0}</Label>
               <Icon name="comment" />
-              <Label>{article.comments.length}</Label>
+              <Label>{article.commentsCount || 0}</Label>
             </Card.Content>
           </Card>
         )

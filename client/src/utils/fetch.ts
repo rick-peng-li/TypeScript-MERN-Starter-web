@@ -12,6 +12,9 @@ export async function get(path: string, params?: any): Promise<any> {
     const response = await axios.get(fullUrl, { params, withCredentials: true })
     return response.data
   } catch (error: any) {
+    if (error.code === 'ERR_CANCELED') {
+      return null
+    }
     throw error.response?.data || error.message
   }
 }
@@ -22,6 +25,9 @@ export async function post(path: string, data?: any): Promise<any> {
     const response = await axios.post(fullUrl, data, { withCredentials: true })
     return response.data
   } catch (error: any) {
+    if (error.code === 'ERR_CANCELED') {
+      return null
+    }
     throw error.response?.data || error.message
   }
 }

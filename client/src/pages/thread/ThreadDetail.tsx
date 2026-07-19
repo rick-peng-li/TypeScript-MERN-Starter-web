@@ -1,6 +1,6 @@
 import { useParams } from 'react-router-dom'
 import { useAppSelector } from '../../store/hooks'
-import { Container, Header, Image, Label, Icon, Button, Form, TextArea } from 'semantic-ui-react'
+import { Container, Header, Image, Label, Icon, Button } from 'semantic-ui-react'
 import { CONTAINER_STYLE } from '../../utils/styles'
 import { FormattedMessage } from 'react-intl'
 import { formatRelativeTime } from '../../utils/date'
@@ -16,7 +16,7 @@ function ThreadDetail() {
   if (!thread) {
     return (
       <Container text style={CONTAINER_STYLE}>
-        <FormattedMessage id="page.thread.not_found" />
+        <FormattedMessage id="toast.article.not_found" />
       </Container>
     )
   }
@@ -39,23 +39,9 @@ function ThreadDetail() {
         </Button>
         <Button icon>
           <Icon name="comment" />
-          {thread.replies.length}
+          {thread.commentsCount || 0}
         </Button>
       </div>
-      <Form>
-        <TextArea placeholder="Reply to this thread..." />
-        <Button primary>
-          <FormattedMessage id="component.button.reply" />
-        </Button>
-      </Form>
-      {thread.replies.map((reply) => (
-        <div key={reply._id}>
-          {authors[reply.author] && (
-            <Image src={authors[reply.author].avatarUrl} size="small" circular />
-          )}
-          <p>{reply.content}</p>
-        </div>
-      ))}
     </Container>
   )
 }

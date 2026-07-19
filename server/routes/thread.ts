@@ -12,14 +12,7 @@ const addThreadValidations = [
 ];
 
 const thread: Router = express.Router();
-thread.route("/").get(
-    passport.authenticate("bearer", { session: false }),
-    [
-        query("pageIndex", "toast.user.attack_alert").isInt(),
-        query("pageSize", "toast.user.attack_alert").isInt(),
-    ],
-    controllers.read
-);
+thread.route("/").get(controllers.read);
 thread.route("/add").post(
     passport.authenticate("bearer", { session: false }),
     addThreadValidations,

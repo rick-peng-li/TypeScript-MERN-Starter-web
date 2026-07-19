@@ -141,20 +141,45 @@ export const create: RequestHandler = (req: Request, res: Response, next: NextFu
     });
 };
 export const read: RequestHandler = async (req: Request, res: Response, next: NextFunction) => {
-    const pageIndex: number = Number.parseInt(req.query.pageIndex as string);
-    const pageSize: number = Number.parseInt(req.query.pageSize as string);
-    if (pageIndex < 0 || pageSize <= 0 || pageSize > 100) {
-        return res.status(400).end();
-    }
-    const count: number = await ThreadCollection.countDocuments().exec();
+    const DEFAULT_PAGE_SIZE = 10;
+    const latestTime: Date = req.query.latest ? new Date(req.query.latest as string) : new Date(Date.now());
+    const pageSize: number = req.query.size ? Number.parseInt(req.query.size as string) : DEFAULT_PAGE_SIZE;
+
+    const findAuthorInUsers = (thread: Thread): Promise<UserDocument | null> => {
+        return UserCollection.findById(thread.author).exec();
+    };
+
     const threads: ThreadDocument[] = await ThreadCollection
-        .find()
-        .sort({ lastCommentedAt: "desc" })
-        .skip(pageSize * pageIndex)
-        .limit(pageSize)
+        .find({ createdAt: { $lt: latestTime.toISOString()} })
+        .sort({ createdAt: "desc" })
+        .limit(pageSize + 1)
         .exec();
+    const hasMore: boolean = threads.length === pageSize + 1;
+    const promises: Promise<User | undefined>[] = threads.map(async (thread: Thread) => {
+        const user: UserDocument | null = await findAuthorInUsers(thread);
+        if (!user) {
+            return undefined;
+        } else {
+            return {
+                email: user.email,
+                name: user.name,
+                avatarUrl: user.avatarUrl,
+                gender: user.gender,
+                _id: user._id.toString()
+            } as User;
+        }
+    });
+
+    const authors: (User | undefined) [] = await Promise.all(promises);
+    const authorsDic: {[id: string]: User} = {};
+    authors.forEach((author: User | undefined): void => {
+        if (author) {
+            authorsDic[author._id] = author;
+        }
+    });
     return res.json({
-        data: threads,
-        totalCount: count
+        data: threads.slice(0, pageSize),
+        authors: authorsDic,
+        hasMore: hasMore
     } as GetThreadsResponse);
 };

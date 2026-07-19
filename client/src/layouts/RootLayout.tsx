@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react'
 import NavBarLayout from '../components/NavBarLayout'
 import Footer from '../components/Footer'
 import { WRAPPER_VIEW_STYLE } from '../utils/styles'
-import { useAppSelector, useAppDispatch } from '../store/hooks'
+import { useAppDispatch } from '../store/hooks'
 import { addFabAction, removeFabAction } from '../store/reducers/fabActions'
 import FabAction from '../models/client/FabAction'
 import { useIntl } from 'react-intl'
@@ -12,8 +12,7 @@ import { SHOW_UNDER_SCROLL_HEIGHT } from '../components/constants'
 function RootLayout() {
   const intl = useIntl()
   const dispatch = useAppDispatch()
-  const fabActions = useAppSelector((state) => state.fabActions)
-  const contextRef = useRef<HTMLDivElement>(null)
+  const scrollUpAddedRef = useRef(false)
 
   const scrollUpAction: FabAction = {
     text: intl.formatMessage({ id: 'component.button.scroll_up' }),
@@ -26,12 +25,14 @@ function RootLayout() {
   useEffect(() => {
     const handleScroll = () => {
       if (window.pageYOffset > SHOW_UNDER_SCROLL_HEIGHT) {
-        if (fabActions.findIndex((action: FabAction) => action.icon === 'arrow up') < 0) {
+        if (!scrollUpAddedRef.current) {
           dispatch(addFabAction(scrollUpAction))
+          scrollUpAddedRef.current = true
         }
       } else {
-        if (fabActions.findIndex((action: FabAction) => action.icon === 'arrow up') >= 0) {
+        if (scrollUpAddedRef.current) {
           dispatch(removeFabAction(scrollUpAction.icon))
+          scrollUpAddedRef.current = false
         }
       }
     }
@@ -42,11 +43,11 @@ function RootLayout() {
     return () => {
       window.removeEventListener('scroll', handleScroll)
     }
-  }, [dispatch, fabActions])
+  }, [dispatch, scrollUpAction])
 
   return (
-    <div ref={contextRef} style={WRAPPER_VIEW_STYLE}>
-      <NavBarLayout containerRef={contextRef}>
+    <div style={WRAPPER_VIEW_STYLE}>
+      <NavBarLayout>
         <main style={WRAPPER_VIEW_STYLE}>
           <Outlet />
         </main>

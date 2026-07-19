@@ -3,6 +3,8 @@ import { useAppSelector, useAppDispatch } from '../store/hooks'
 import { Menu, Button, Icon, Dropdown } from 'semantic-ui-react'
 import { FormattedMessage } from 'react-intl'
 import { logout } from '../store/actions/user'
+import { setLocale } from '../store/reducers/translations'
+import { getSupportedLocales, getStoredLocale, setStoredLocale } from './I18nProvider'
 
 interface NavBarLayoutProps {
   children: React.ReactNode
@@ -12,10 +14,19 @@ interface NavBarLayoutProps {
 function NavBarLayout({ children }: NavBarLayoutProps) {
   const dispatch = useAppDispatch()
   const user = useAppSelector((state) => state.user.user)
+  const currentLocale = useAppSelector((state) => state.translations.locale) || getStoredLocale()
 
   const handleLogout = () => {
     dispatch(logout())
   }
+
+  const handleLocaleChange = (locale: string) => {
+    setStoredLocale(locale)
+    dispatch(setLocale(locale))
+  }
+
+  const supportedLocales = getSupportedLocales()
+  const currentLocaleLabel = supportedLocales.find((l) => l.value === currentLocale)?.label || 'English'
 
   return (
     <div>
@@ -35,6 +46,19 @@ function NavBarLayout({ children }: NavBarLayoutProps) {
           <FormattedMessage id="page.about.title" />
         </Menu.Item>
         <Menu.Menu position="right">
+          <Dropdown item icon="globe" text={currentLocaleLabel}>
+            <Dropdown.Menu>
+              {supportedLocales.map((locale) => (
+                <Dropdown.Item
+                  key={locale.value}
+                  active={locale.value === currentLocale}
+                  onClick={() => handleLocaleChange(locale.value)}
+                >
+                  {locale.label}
+                </Dropdown.Item>
+              ))}
+            </Dropdown.Menu>
+          </Dropdown>
           {user ? (
             <>
               <Menu.Item as={Link} to="/notifications">

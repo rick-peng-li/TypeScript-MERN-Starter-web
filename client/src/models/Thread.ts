@@ -1,17 +1,13 @@
-interface Reply {
-  _id: string
-  content: string
-  author: string
-  createdAt: Date
-}
-
 interface Thread {
   _id: string
   title: string
   content: string
   author: string
   likes: string[]
-  replies: Reply[]
+  commentsCount: number
+  lastCommentedAt: string
+  lastCommentedBy: string
+  removedEternally: boolean
   createdAt: Date
   updatedAt: Date
 }

@@ -10,7 +10,7 @@ export function getComments(articleId: string) {
       if (response) {
         dispatch({
           type: GET_COMMENTS_SUCCESS,
-          comments: response.comments,
+          comments: response.data,
           authors: response.authors,
         })
       }

@@ -1,6 +1,6 @@
 # TypeScript-MERN-Starter
 
-**项目地址**: [https://github.com/shanhuiyang/TypeScript-MERN-Starter](https://github.com/shanhuiyang/TypeScript-MERN-Starter)
+**项目地址**: [https://github.com/rick-peng-li/TypeScript-MERN-Starter-web](https://github.com/rick-peng-li/TypeScript-MERN-Starter-web)
 
 这是一个使用 TypeScript 构建的全栈博客应用，支持 Web、Android 和 iOS 多平台。
 
@@ -193,7 +193,7 @@ TypeScript-MERN-Starter-web/
 ### 环境要求
 
 - Node.js (>= 18.0.0)
-- MongoDB (>= 6.0)
+- Docker (用于运行 MongoDB)
 - npm (包管理器)
 - Expo CLI (用于移动开发)
 
@@ -202,7 +202,7 @@ TypeScript-MERN-Starter-web/
 1. **克隆项目**
 
 ```bash
-git clone https://github.com/shanhuiyang/TypeScript-MERN-Starter.git <project_name>
+git clone https://github.com/rick-peng-li/TypeScript-MERN-Starter-web.git <project_name>
 cd <project_name>
 ```
 
@@ -218,13 +218,24 @@ npm install
 cd client && npm install
 ```
 
-4. **启动 MongoDB**
+4. **配置环境变量**
+
+创建 `.env.development` 文件（项目根目录）：
 
 ```bash
-mongod
+SESSION_SECRET=your-secret-key-change-in-production
+MONGODB_URI=mongodb://localhost:27017/typescript-mern-starter
+STORAGE_ACCOUNT=dev-storage-account
+STORAGE_ACCOUNT_KEY=dev-storage-key-for-development-only
 ```
 
-5. **启动项目**
+5. **启动 MongoDB（使用 Docker）**
+
+```bash
+docker run -d --name mongodb -p 27017:27017 mongo:latest
+```
+
+6. **启动项目**
 
 ```bash
 # 启动服务端（在项目根目录）
@@ -234,7 +245,7 @@ npm run serve
 npm run dev
 ```
 
-6. **访问应用**
+7. **访问应用**
 
 Web 端: [http://localhost:3000](http://localhost:3000)
 

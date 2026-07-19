@@ -9,10 +9,10 @@ export function getArticles(page: number) {
   return async (dispatch: Dispatch) => {
     try {
       const response = await get(`${ARTICLE_PATH}?page=${page}`)
-      if (response) {
+      if (response && response.data !== undefined) {
         dispatch({
           type: GET_ARTICLE_SUCCESS,
-          articles: response.articles,
+          articles: response.data,
           authors: response.authors,
           hasMore: response.hasMore,
         })
@@ -30,7 +30,7 @@ export function getMoreArticles(page: number) {
       if (response) {
         dispatch({
           type: GET_MORE_ARTICLE_SUCCESS,
-          articles: response.articles,
+          articles: response.data,
           authors: response.authors,
           hasMore: response.hasMore,
         })

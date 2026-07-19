@@ -5,7 +5,9 @@ interface Article {
   summary: string
   author: string
   likes: string[]
-  comments: string[]
+  commentsCount: number
+  lastCommentedAt: string
+  lastCommentedBy: string
   createdAt: Date
   updatedAt: Date
 }

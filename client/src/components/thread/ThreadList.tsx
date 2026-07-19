@@ -33,7 +33,7 @@ function ThreadList({ threads, authors }: ThreadListProps) {
               <Icon name="thumbs up" />
               <Label>{thread.likes.length}</Label>
               <Icon name="comment" />
-              <Label>{thread.replies.length}</Label>
+              <Label>{thread.commentsCount || 0}</Label>
             </Card.Content>
           </Card>
         )

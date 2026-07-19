@@ -1,0 +1,90 @@
+{
+  "app.name": "TypeScript MERN Starter",
+  "app.copyright": "© 2024 TypeScript MERN Starter",
+
+  "page.home.title": "Home",
+  "page.home.description": "A modern web application built with TypeScript, MongoDB, Express, React, and Node.js. Explore articles and participate in discussions.",
+  "page.home.recent_articles": "Recent Articles",
+  "page.home.recent_threads": "Recent Threads",
+  "page.home.no_articles": "No articles found.",
+  "page.home.no_threads": "No threads found.",
+
+  "page.articles.title": "Articles",
+  "page.article.create": "Create Article",
+  "page.article.edit": "Edit Article",
+  "page.article.not_found": "Article not found.",
+
+  "page.threads.title": "Threads",
+  "page.thread.create": "Create Thread",
+  "page.thread.not_found": "Thread not found.",
+
+  "page.about.title": "About",
+  "page.about.description": "This is a TypeScript MERN stack starter project featuring React, Express, MongoDB, and Vite. It includes authentication, articles, threads, comments, and notifications.",
+
+  "page.me.login": "Login",
+  "page.me.signup": "Sign Up",
+  "page.me.forget_password": "Forgot Password?",
+  "page.me.password_reset_success": "Your password has been reset successfully.",
+
+  "page.profile.title": "Profile",
+  "page.preferences.title": "Preferences",
+  "page.security.title": "Security",
+  "page.notifications.title": "Notifications",
+  "page.notifications.empty": "No notifications.",
+
+  "page.consent.title": "Authorize Application",
+  "page.consent.description": "This application is requesting access to your account. Please review and authorize.",
+
+  "page.error.not_found": "Sorry, the page you are looking for does not exist.",
+
+  "user.name": "Name",
+  "user.email": "Email",
+  "user.password": "Password",
+  "user.gender": "Gender",
+  "user.gender.male": "Male",
+  "user.gender.female": "Female",
+  "user.address": "Address",
+  "user.website": "Website",
+  "user.current_password": "Current Password",
+  "user.new_password": "New Password",
+  "user.confirm_password": "Confirm Password",
+  "user.otp": "Verification Code",
+
+  "article.title": "Title",
+  "article.content": "Content",
+
+  "thread.title": "Title",
+  "thread.content": "Content",
+
+  "comment.placeholder": "Write a comment...",
+
+  "preferences.language": "Language",
+  "preferences.theme": "Theme",
+  "preferences.theme.light": "Light",
+  "preferences.theme.dark": "Dark",
+  "preferences.notifications": "Enable email notifications",
+
+  "component.button.submit": "Submit",
+  "component.button.save": "Save",
+  "component.button.cancel": "Cancel",
+  "component.button.create_article": "Create Article",
+  "component.button.create_thread": "Create Thread",
+  "component.button.load_more": "Load More",
+  "component.button.scroll_up": "Scroll Up",
+  "component.button.logout": "Logout",
+  "component.button.allow": "Allow",
+  "component.button.send_otp": "Send Verification Code",
+  "component.button.verify": "Verify",
+  "component.button.reset_password": "Reset Password",
+  "component.button.update_password": "Update Password",
+  "component.button.language": "Language",
+
+  "toast.user.email_not_found": "Email not found",
+  "toast.user.password_error": "Wrong password",
+  "toast.user.attack_alert": "Access denied",
+  "toast.article.not_found": "Article not found",
+  "toast.thread.not_found": "Thread not found",
+  "toast.comment.not_found": "Comment not found",
+  "toast.comment.delete_parent": "Cannot delete comment with replies",
+  "toast.notification.not_found": "Notification not found"
+}

@@ -193,24 +193,35 @@ export const signUp: RequestHandler[] = [
 /**
  * Sign in using email and password.
  */
-export const logIn: RequestHandler = (req: Request, res: Response, next: NextFunction) => {
+export const logIn: RequestHandler = async (req: Request, res: Response, next: NextFunction) => {
     const invalid: Response | false = validationErrorResponse(res, validationResult(req));
     if (invalid) {
         return invalid;
     }
 
-    passport.authenticate("local", (err: Error, user: UserDocument, info: IVerifyOptions) => {
+    passport.authenticate("local", async (err: Error, user: UserDocument, info: IVerifyOptions) => {
         if (err) {
             return res.status(401).json({ message: err.message });
         }
         if (!user) {
             return res.status(401).json({ message: "toast.user.sign_in_failed" });
         }
-        req.logIn(user, (err) => {
+        req.logIn(user, async (err) => {
             if (err) {
                 return res.status(401).json({ message: "toast.user.sign_in_failed" });
             }
-            res.redirect(302, "/auth/oauth2"); // Get access token
+            const notifications: Notification[] = await NotificationStorage.findByOwner(user._id.toString(), true);
+            const others: UserDocument[] = await UserCollection.find({});
+            (user as User).password = "######";
+            others.forEach((other: UserDocument) => {
+                other.password = "######";
+                postFind(other);
+            });
+            return res.json({
+                user: user,
+                notifications: notifications,
+                others: others
+            } as AuthenticationResponse);
         });
     })(req, res, next);
 };

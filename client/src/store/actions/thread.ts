@@ -11,7 +11,7 @@ export function getThreads(page: number) {
       if (response) {
         dispatch({
           type: GET_THREAD_SUCCESS,
-          threads: response.threads,
+          threads: response.data,
           authors: response.authors,
           hasMore: response.hasMore,
         })
@@ -29,7 +29,7 @@ export function getMoreThreads(page: number) {
       if (response) {
         dispatch({
           type: GET_MORE_THREAD_SUCCESS,
-          threads: response.threads,
+          threads: response.data,
           authors: response.authors,
           hasMore: response.hasMore,
         })

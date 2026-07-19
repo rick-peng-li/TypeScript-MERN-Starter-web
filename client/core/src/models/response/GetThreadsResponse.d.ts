@@ -3,5 +3,6 @@ import User from "../User.d";
 
 export default interface GetThreadsResponse {
     data: Thread [];
-    totalCount: number;
+    authors: {[id: string]: User};
+    hasMore: boolean;
 }

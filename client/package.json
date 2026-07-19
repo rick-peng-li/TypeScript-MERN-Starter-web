@@ -28,7 +28,8 @@
     "react-toastify": "^10.0.4",
     "redux": "^5.0.1",
     "redux-thunk": "^2.4.2",
-    "semantic-ui-react": "^2.1.5",
+    "semantic-ui-css": "^2.5.0",
+    "semantic-ui-react": "^3.0.0-beta.2",
     "textcomplete": "^0.18.1"
   },
   "devDependencies": {
